@@ -1,49 +1,103 @@
 <!DOCTYPE HTML>
-<html>
+<html lang='uk'>
   <head>
     <title>JavaScript Turtle</title>
-    <link rel='icon' href='black_box/turtle_sprite.png' type='image/png' />
-    <link type='text/css' rel='stylesheet' href='black_box/styles.css'/>
+    <link rel='icon' href='img/turtle_sprite.png' type='image/png'>
+    <link rel='stylesheet' href='styles.css'>
     <meta charset='utf-8'>
+    <!-- Консоль (620 px) ширша за полотно (503 px); разом із відступами сторінки по 74 px з боків — 768 px -->
+    <meta name='viewport' content='width=768'>
+    <script>
+      // Режим ставимо ще до першого малювання сторінки, інакше вона на мить покаже базову версію.
+      // Ключ той самий, що MODE_KEY у js/mode.js
+      {
+        let savedMode = null
+        try { savedMode = localStorage.getItem('one_more_turtle:mode') } catch {} // сховище буває вимкнене
+        document.documentElement.dataset.mode = savedMode === 'advanced' ? 'advanced' : 'basic'
+      }
+    </script>
+    <script>
+      // Програму з поля коду (js/editor.js) запускає саме цей скрипт, вбудований у сторінку.
+      // Якщо сторінку відкрито з диска (file://), Chrome вважає окремі файли .js чужими й приховує
+      // подробиці помилок коду, який вони запустили: обробник помилок бачить лише «Script error.»
+      // без номера рядка. Помилки коду, запущеного звідси, він показує повністю
+      function evalProgram (source) {
+        window.eval(source)
+      }
+    </script>
   </head>
   <body>
     <header>
       <h1>One more turtle</h1>
     </header>
     <main>
+      <nav id='mode-switch'>
+        <button type='button' value='basic'>Базова версія</button>
+        <button type='button' value='advanced'>Просунута версія</button>
+      </nav>
       <div id='canvas-wrapper'>
-        <canvas class='canvas' id='back-canvas'></canvas>
         <canvas class='canvas' id='draw-canvas'></canvas>
-        <canvas class='canvas' id='animation-canvas'></canvas>      
+        <canvas class='canvas' id='animation-canvas'></canvas>
       </div>
-      <div id='console-wrapper'>
-          <form id='console-input'>
-            <input name='foo' type='text' class='text-input' placeholder='help()'>
-            <button type='submit'>▶ Run</button>
-            <button type='reset'>🗑 Clear the input</button>
-          </form>
-          <textarea id='console-output' cols='80' rows='10' readonly></textarea>
+      <!-- Поруч із полотном: консоль (базова версія) або блок коду (просунута), а під ними текст -->
+      <div id='side-panel'>
+        <form id='console-input' class='basic-only'>
+          <input type='text' class='text-input' placeholder='help()' aria-label='Команда'>
+          <button type='submit'>▶️ Запустити</button>
+          <button type='reset'>🗑️ Очистити</button>
+        </form>
+        <textarea id='console-output' class='basic-only' rows='13' readonly></textarea>
+        <div id='program-wrapper' class='advanced-only'>
+          <div id='program-buttons'>
+            <button type='button' id='open-program'>📂 Відкрити</button>
+            <button type='button' id='save-program'>💾 Зберегти як</button>
+            <button type='button' id='run-program'>▶️ Запустити</button>
+            <button type='button' id='clear-program'>🗑️ Очистити</button>
+            <input type='file' id='program-file' accept='.js,.txt' hidden>
+          </div>
+          <label id='program-name-row'>
+            Ім'я файлу:
+            <input type='text' id='program-name' spellcheck='false' autocomplete='off'>
+          </label>
+          <div id='program-editor'>
+            <div id='line-numbers' aria-hidden='true'></div>
+            <textarea id='program-code' wrap='off' spellcheck='false' aria-label='Код програми'></textarea>
+            <div id='clear-dialog' role='alertdialog' aria-labelledby='clear-question' hidden>
+              <div id='clear-window'>
+                <p id='clear-question'>Очистити поле? Код, не збережений у файл, пропаде.</p>
+                <button type='button' id='clear-yes'>Так</button>
+                <button type='button' id='clear-no'>Ні</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p id='about'>
+          Це чергова «черепашка» - програма, натхненна класичним застосунком, з якого багато хто
+          починав вивчати програмування.
+          Використайте команду <code>help()</code>, щоб у консолі з'явився список доступних команд.
+        </p>
       </div>
     </main>
     <footer>
-      <a id='download-link' href='black_box/turtle_v1_6.zip' download>⤓ turtle_v1_6.zip</a>
-      <br>
       <a href='https://karpych1717.github.io/simulations/'>Simulations</a>
     </footer>
 
-    <script type='text/javascript' defer src='black_box/preload.js'></script>
-    <script type='text/javascript' defer src='black_box/canvasSetUp.js'></script>
-    
-    <script type='text/javascript' defer src='black_box/turtle.js'></script>
-    <script type='text/javascript' defer src='black_box/console.js'></script>
-    <script type='text/javascript' defer src='black_box/quest.js'></script>
+    <!-- Рушій -->
+    <script defer src='js/preload.js'></script>
+    <script defer src='js/canvasSetUp.js'></script>
+    <script defer src='js/turtle.js'></script>
+    <script defer src='js/console.js'></script>
+    <script defer src='js/quest.js'></script>
+    <script defer src='js/crosses.js'></script>
 
-    <script type='text/javascript' defer src='black_box/crosses.js'></script>
-    <script type='text/javascript' defer src='black_box/hacks.js'></script>
+    <!-- Команди учня -->
+    <script defer src='js/commands.js'></script>
 
-    <script type='text/javascript' defer src='black_box/render.js'></script>
+    <!-- Сторінка: режими й редактор коду -->
+    <script defer src='js/storage.js'></script>
+    <script defer src='js/mode.js'></script>
+    <script defer src='js/editor.js'></script>
 
-    <script type='text/javascript' defer src='functions.js'></script>
-    <script type='text/javascript' defer src='script.js'></script>
+    <script defer src='js/render.js'></script>
   </body>
 </html>

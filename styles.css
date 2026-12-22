@@ -1,0 +1,337 @@
+/* Кольори сторінки */
+:root {
+  color-scheme: dark; /* темні смуги прокрутки й інші частини, які малює сам браузер */
+
+  --accent: lime;       /* основний текст, рамки, кнопки */
+  --text-soft: #8eff8e; /* текст у полях введення й абзаци */
+  --text-dim: #4a6a4a;  /* приглушений текст: номери рядків, підказка в полі */
+  --page-bg: #100b13;   /* тло сторінки й віконечок */
+  --field-bg: #030410;  /* тло полотна й полів */
+  --button-bg: #322b36; /* тло кнопок */
+  --error-bg: #990000;  /* тло помилки */
+
+  /* Шрифт коду. Самого monospace замало: для сторінки українською (lang='uk')
+     Chrome на Windows бере замість Consolas Courier New */
+  --code-font: Consolas, monospace;
+}
+
+html {
+  font-family: 'Circular', sans-serif;
+  color: var(--accent);
+
+  /* Мобільні браузери не збільшуватимуть шрифти самі: розмітка розрахована під в'юпорт 768 px */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+
+  background-color: black;
+}
+body {
+  background-color: var(--page-bg);
+
+  padding: 2em;
+  padding-top: 1em;
+
+  margin: 1em 2em 1em;
+}
+/* Заголовок по центру, як і все на сторінці. Бічних відступів немає, як і в footer:
+   лінії під заголовком і над підвалом однакової довжини */
+header {
+  margin: 1em 0;
+  padding-bottom: 0.5em;
+
+  border-bottom: 1px solid var(--accent);
+}
+header > h1 {
+  font-size: 3em;
+
+  width: fit-content; /* тло лише під текстом */
+  margin: 0 auto;
+
+  background-color: #1a1e46;
+  border-radius: 0.4em;
+
+  padding: 0em 0.2em 0em;
+}
+footer {
+  border-top: 1px solid var(--accent);
+  text-align: center;
+
+  margin-top: 0.6em;
+  padding-top: 0.7em;
+}
+footer > a {
+  font-size: 1.5em;
+  text-decoration: none;
+  color: var(--accent);
+
+  padding: 0em 0.3em 0em;
+
+  border-radius: 0.3em;
+
+  cursor: pointer;
+}
+footer > a:hover {
+  background-color: var(--button-bg);
+}
+/* Режим сторінки ставить скрипт у <head> index.html.
+   !important — бо правила з id (як-от display: flex у #program-wrapper) сильніші за ці класи */
+html[data-mode='basic'] .advanced-only,
+html[data-mode='advanced'] .basic-only {
+  display: none !important;
+}
+
+/* Полотно й консоль (чи блок коду) стоять поруч, а на вузькому екрані переносяться одне під одне */
+main {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center; /* і пара поруч, і кожен елемент стовпчика — по центру сторінки */
+  align-items: flex-start;
+}
+
+#mode-switch {
+  flex-basis: 100%; /* окремий рядок, кнопки по центру сторінки */
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+
+  margin: 10px 0;
+}
+#mode-switch > button {
+  min-width: 220px;
+  padding: 7px 12px;
+}
+#mode-switch > button[aria-pressed='true'] {
+  color: var(--field-bg);
+  background-color: var(--accent);
+}
+
+#canvas-wrapper {
+  position: relative;
+
+  margin: 10px;
+}
+.canvas {
+  width: 501px;
+  height: 501px;
+
+  border: 1px solid var(--accent);
+}
+#draw-canvas {
+  position: relative;
+
+  background-color: var(--field-bg);
+  image-rendering: pixelated; /* лінії лишаються чіткими, коли браузер масштабує сторінку */
+}
+/* Полотно зі спрайтами масштабується згладжено: інакше на екранах із масштабом 125–150 %
+   і на телефонах повернута черепаха стає зубчастою */
+#animation-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+#side-panel {
+  width: min-content; /* ширину задає поле консолі, а текст під ним переноситься */
+
+  margin: 10px
+}
+/* У просунутій версії обгортки ніби немає: блок коду стає поруч із полотном,
+   а абзац — окремим рядком під ними обома */
+html[data-mode='advanced'] #side-panel {
+  display: contents;
+}
+html[data-mode='advanced'] #about {
+  flex-basis: 100%;
+  box-sizing: border-box;
+  padding: 0 max(10px, calc((100% - 620px) / 2)); /* колонка завширшки як консоль, по центру сторінки */
+
+  text-align: center;
+}
+#about {
+  color: var(--text-soft);
+  line-height: 1.4;
+
+  margin: 10px 0 0;
+}
+#about a {
+  color: var(--accent);
+}
+code {
+  font-family: var(--code-font);
+  font-size: 0.8125em; /* 13 px із 16: стільки браузер сам дає шрифту monospace, а з іншим шрифтом — ні */
+}
+
+/* Рядок консолі: поле для команди займає все, що лишилося від кнопок, — на всю ширину консолі.
+   Відступ лише знизу, тож рядок стоїть рівно з полем виводу й верхом полотна */
+#console-input {
+  display: flex;
+  gap: 4px;
+
+  margin: 0 0 8px;
+}
+#console-input > input {
+  flex: 1;
+  font: 600 14px/20px var(--code-font); /* команда — це код */
+}
+input {
+  color: var(--text-soft);
+
+  background-color: var(--field-bg);
+  border: 1px solid var(--accent);
+
+  padding: 4px 5px 3px;
+}
+input:focus {
+  border: 1px solid var(--text-soft);
+  outline: none;
+  border-radius: 0;
+}
+input::placeholder {
+  color: var(--text-dim);
+}
+.input-error {
+  background-color: var(--error-bg);
+}
+button {
+  font: inherit; /* шрифт сторінки, як у підписів поруч, а не дрібніший браузерний */
+  color: var(--accent);
+  background-color: var(--button-bg);
+
+  padding: 4px 5px 4px;
+
+  border: none;
+
+  vertical-align: middle;
+  cursor: pointer;
+}
+/* Рамка фокусу — як у поля введення. :focus-visible показує її лише під час роботи
+   з клавіатури, а після кліку мишею рамки немає */
+button:focus-visible {
+  outline: 1px solid var(--text-soft);
+  outline-offset: 1px;
+}
+button:hover {
+  color: #00d600;
+  background-color: #3a323f;
+}
+button:active {
+  color: #6aff6a;
+  background-color: #2b252e;
+}
+/* Обидва поля: вивід консолі й код програми */
+textarea {
+  resize: none;
+  outline: none;
+
+  color: #1e90ff; /* dodgerblue, як стандартний колір черепашки: чистий синій на темному тлі ледь видно */
+  font-family: var(--code-font);
+  font-weight: 600;
+
+  background-color: var(--field-bg);
+}
+#console-output {
+  /* Ширина задана явно, а не кількістю символів: моноширинні шрифти на телефонах ширші,
+     і консоль вилізла б за в'юпорт (див. meta viewport в index.html) */
+  box-sizing: border-box;
+  width: 620px;
+
+  padding: 0.5rem;
+
+  border: 1px solid var(--accent);
+}
+/* Просунута версія: один блок із кнопками й полем коду на місці консолі, трохи нижчий за полотно */
+#program-wrapper {
+  display: flex;
+  margin: 10px; /* як у #side-panel: у просунутій версії обгортка не займає місця */
+  flex-direction: column;
+  gap: 8px;
+
+  width: 620px;
+  height: 500px; /* полотно — 503 px разом із рамкою */
+}
+/* Назва файла над полем коду: її бере «Зберегти як», а «Відкрити» ставить назву відкритого файла.
+   Підпис зліва, поле займає решту рядка */
+#program-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#program-name {
+  flex: 1;
+  font: 600 14px/20px var(--code-font);
+}
+#program-editor {
+  position: relative; /* від нього відміряється затемнення з питанням про очищення */
+  flex: 1;
+  min-height: 0; /* інакше довгий код розтягне блок замість прокрутки */
+  display: flex;
+
+  background-color: var(--field-bg);
+  border: 1px solid var(--accent); /* одна рамка на номери й поле: вони виглядають одним цілим */
+}
+/* Однакові шрифт і висота рядка, а нижче — однаковий верхній відступ 8 px:
+   так рядок N коду стоїть навпроти номера N */
+#line-numbers, #program-code {
+  font: 600 14px/20px var(--code-font);
+}
+#line-numbers {
+  overflow: hidden; /* прокручує його лише поле коду */
+  min-width: 3ch;
+  padding: 8px 8px 0 6px;
+
+  color: var(--text-dim);
+  text-align: right;
+  border-right: 1px solid #1d3a1d;
+  user-select: none;
+}
+/* Запас під горизонтальну смугу прокрутки поля коду: без нього в самому низу номери відставали б на її висоту */
+#line-numbers::after {
+  content: '';
+  display: block;
+  height: 40px;
+}
+#line-numbers > .error {
+  color: white;
+  background-color: var(--error-bg);
+}
+#program-code {
+  flex: 1;
+  box-sizing: border-box;
+  padding: 8px;
+
+  border: none;
+}
+/* Питання «Очистити поле?»: затемнення поверх поля коду, віконечко по центру */
+#clear-dialog {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: rgba(0, 0, 0, 0.7);
+}
+#clear-dialog[hidden] {
+  display: none; /* інакше display: flex вище переважив би атрибут hidden */
+}
+#clear-window {
+  padding: 16px 20px;
+  text-align: center;
+
+  background-color: var(--page-bg);
+  border: 1px solid var(--accent);
+}
+#clear-question {
+  margin: 0 0 14px;
+  color: var(--text-soft);
+}
+#clear-window > button {
+  min-width: 70px;
+  margin: 0 5px;
+  padding: 5px 12px;
+}
+/* Поки питання відкрите, кнопки й назва файла не реагують (inert): приглушуємо їх.
+   Поле коду не чіпаємо — воно й так під затемненням */
+#program-buttons[inert], #program-name-row[inert] {
+  opacity: 0.5;
+}
